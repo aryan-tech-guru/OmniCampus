@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniNexus | Neural Campus Core</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: { 
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'], },
+                    colors: { 
+                        campus: '#05050A',   
+                        panel: '#0A0A12',    
+                        surface: '#12121A',  
+                        primary: '#06B6D4',  
+                        primaryGlow: '#22D3EE', 
+                        accent: '#8B5CF6',   
+                        alert: '#F59E0B',    
+                        danger: '#F43F5E',   
+                        success: '#10B981'   
+                    },
+                    animation: {
+                        blob: "blob 10s infinite",
+                        pulseGlow: "pulseGlow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+                        floatFast: "floatFast 3s ease-in-out infinite",
+                        spinSlow: "spin 8s linear infinite",
+                    },
+                    keyframes: {
+                        blob: {
+                            "0%": { transform: "translate(0px, 0px) scale(1)" },
+                            "33%": { transform: "translate(40px, -60px) scale(1.1)" },
+                            "66%": { transform: "translate(-30px, 30px) scale(0.9)" },
+                            "100%": { transform: "translate(0px, 0px) scale(1)" }
+                        },
+                        pulseGlow: {
+                            "0%, 100%": { opacity: 1, boxShadow: "0 0 20px 0px rgba(6, 182, 212, 0.5)" },
+                            "50%": { opacity: .8, boxShadow: "0 0 10px 0px rgba(6, 182, 212, 0.2)" },
+                        },
+                        floatFast: {
+                            "0%, 100%": { transform: "translateY(0)" },
+                            "50%": { transform: "translateY(-10px)" },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .fade-in-up { animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(20px); }
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+        
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+        .animation-delay-2000 { animation-delay: 2s; }
+        .animation-delay-4000 { animation-delay: 4s; }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(6,182,212,0.5); }
+        
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3), inset 0 1px 0 0 rgba(255,255,255,0.1);
+        }
+        
+        .glass-panel {
+            background: rgba(5, 5, 10, 0.85);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-bar-cyan { background: linear-gradient(90deg, #06B6D4, #22D3EE); box-shadow: 0 0 15px rgba(6, 182, 212, 0.6); }
+        .progress-bar-purple { background: linear-gradient(90deg, #8B5CF6, #A78BFA); box-shadow: 0 0 15px rgba(139, 92, 246, 0.6); }
+        .progress-bar-alert { background: linear-gradient(90deg, #F59E0B, #FBBF24); box-shadow: 0 0 15px rgba(245, 158, 11, 0.6); }
+        
+        .drop-zone:hover { border-color: rgba(6, 182, 212, 0.6); background: rgba(6, 182, 212, 0.05); }
+        .teacher-drop-zone:hover { border-color: rgba(139, 92, 246, 0.6); background: rgba(139, 92, 246, 0.05); }
+
+        .bg-grid-pattern {
+            background-image: 
+                linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+<body class="bg-campus text-slate-300 font-sans h-screen overflow-hidden flex relative selection:bg-primary/30 selection:text-white antialiased">
+
+    <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none bg-grid-pattern">
+        <div class="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-primary/10 rounded-full mix-blend-screen filter blur-[120px] animate-blob"></div>
+        <div class="absolute top-[20%] right-[-10%] w-[500px] h-[500px] bg-accent/10 rounded-full mix-blend-screen filter blur-[120px] animate-blob animation-delay-2000"></div>
+        <div class="absolute bottom-[-20%] left-[20%] w-[700px] h-[700px] bg-blue-600/10 rounded-full mix-blend-screen filter blur-[120px] animate-blob animation-delay-4000"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-campus/50 to-campus"></div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[300] flex flex-col space-y-3 pointer-events-none"></div>
+
+    <div id="landing-page" class="fixed inset-0 z-[100] flex flex-col h-screen overflow-y-auto transition-opacity duration-700 backdrop-blur-sm bg-campus/40">
+        
+        <header class="flex justify-between items-center p-6 lg:px-12 w-full fade-in-up">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-[0_0_20px_rgba(6,182,212,0.5)]">
+                    <i class="fa-solid fa-microchip text-white text-lg"></i>
+                </div>
+                <span class="font-extrabold tracking-tight text-2xl text-white">Omni<span class="text-primary">Nexus</span></span>
+            </div>
+            <div>
+                <button onclick="openRoleModal()" class="bg-white/5 hover:bg-white/10 border border-white/20 text-white font-bold px-6 py-2.5 rounded-xl transition-all duration-300 shadow-lg active:scale-95 flex items-center">
+                    Log In <i class="fa-solid fa-arrow-right-to-bracket ml-2"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 flex flex-col items-center justify-center text-center px-4 relative z-10">
+            <div class="max-w-4xl mx-auto space-y-8 fade-in-up delay-100">
+                <div class="inline-flex items-center space-x-2 bg-primary/10 border border-primary/20 px-4 py-2 rounded-full mb-4 shadow-[0_0_15px_rgba(6,182,212,0.2)]">
+                    <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                    <span class="text-primary text-xs font-bold uppercase tracking-widest">System v2.4.1 Online</span>
+                </div>
+                <h1 class="text-5xl md:text-7xl font-extrabold text-white tracking-tighter leading-tight">
+                    The Neural Interface for <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">Modern Campuses.</span>
+                </h1>
+                <p class="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed font-medium">
+                    Unify your academic lifecycle with real-time telemetry, AI-driven interventions, and secure encrypted communication.
+                </p>
+                <div class="pt-8">
+                    <button onclick="openRoleModal()" class="bg-primary hover:bg-primaryGlow text-campus font-extrabold text-lg px-10 py-4 rounded-2xl transition-all shadow-[0_0_30px_rgba(6,182,212,0.5)] active:scale-95 flex items-center mx-auto hover:-translate-y-1">
+                        Access Portal <i class="fa-solid fa-bolt ml-3"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="role-modal" class="hidden fixed inset-0 z-[150] flex items-center justify-center bg-campus/90 backdrop-blur-xl transition-all duration-300 opacity-0 scale-95 px-4">
+        <div class="glass-card rounded-[2.5rem] p-10 w-full max-w-xl relative overflow-hidden border border-white/10 shadow-2xl">
+            
+            <div class="absolute -top-20 -right-20 w-40 h-40 bg-primary/20 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-accent/20 rounded-full blur-3xl"></div>
+            
+            <div class="flex justify-between items-start mb-8 relative z-10">
+                <div>
+                    <h2 class="text-3xl font-extrabold text-white tracking-tight">System Login</h2>
+                    <p class="text-slate-400 text-sm mt-1 font-medium">Verify credentials to access the Nexus.</p>
+                </div>
+                <button onclick="closeRoleModal()" class="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="space-y-5 mb-4 relative z-10">
+                <div>
+                    <label class="block text-xs text-slate-400 font-bold uppercase tracking-widest mb-2">Account Type</label>
+                    <div class="relative">
+                        <select id="login-role" class="w-full bg-black/40 border border-white/10 rounded-xl py-3.5 px-4 text-white font-medium focus:outline-none focus:border-primary/50 transition-colors shadow-inner appearance-none cursor-pointer">
+                            <option value="student">Student Terminal</option>
+                            <option value="teacher">Faculty Command</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
+                            <i class="fa-solid fa-chevron-down text-slate-500"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-xs text-slate-400 font-bold uppercase tracking-widest mb-2">Neural ID</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-user-astronaut text-slate-500"></i>
+                        </div>
+                        <input type="text" id="login-username" class="w-full bg-black/40 border border-white/10 rounded-xl py-3.5 pl-11 pr-4 text-white font-medium focus:outline-none focus:border-primary/50 transition-colors shadow-inner" placeholder="Enter Neural ID" onkeypress="if(event.key === 'Enter') handleLogin()">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 font-bold uppercase tracking-widest mb-2">Encrypted Passcode</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-lock text-slate-500"></i>
+                        </div>
+                        <input type="password" id="login-password" class="w-full bg-black/40 border border-white/10 rounded-xl py-3.5 pl-11 pr-4 text-white font-medium focus:outline-none focus:border-primary/50 transition-colors shadow-inner" placeholder="••••••••" onkeypress="if(event.key === 'Enter') handleLogin()">
+                    </div>
+                </div>
+                
+                <button onclick="handleLogin()" class="w-full mt-4 bg-primary hover:bg-primaryGlow text-campus font-extrabold text-lg py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(6,182,212,0.4)] active:scale-95 flex items-center justify-center">
+                    Authenticate <i class="fa-solid fa-arrow-right-to-bracket ml-3"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-container" class="flex w-full h-full hidden opacity-0 transition-opacity duration-700 z-10 relative">
+        
+        <aside class="w-20 lg:w-72 glass-panel flex flex-col justify-between transition-all z-40">
+            <div>
+                <div class="h-24 flex items-center justify-center lg:justify-start lg:px-8 border-b border-white/5 text-white">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center lg:mr-4 shadow-[0_0_20px_rgba(6,182,212,0.3)]">
+                        <i class="fa-solid fa-microchip text-white text-lg"></i>
+                    </div>
+                    <span class="hidden lg:block font-extrabold tracking-tight text-xl">Omni<span class="text-primary">Nexus</span></span>
+                </div>
+                
+                <nav class="p-6 space-y-3 hidden" id="student-nav">
+                    <p class="hidden lg:block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4 ml-2">Personal Terminal</p>
+                    <a href="#" onclick="switchTab('dashboard', this)" class="nav-item flex items-center justify-center lg:justify-start p-3.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition-all duration-300 group active:scale-95">
+                        <i class="fa-solid fa-border-all w-6 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="hidden lg:block font-semibold text-sm ml-3">Overview</span>
+                    </a>
+                    <a href="#" onclick="switchTab('student-performance', this)" class="nav-item flex items-center justify-center lg:justify-start p-3.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition-all duration-300 group active:scale-95">
+                        <i class="fa-solid fa-chart-simple w-6 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="hidden lg:block font-semibold text-sm ml-3">Academics & Details</span>
+                    </a>
+                    <a href="#" onclick="switchTab('schedule', this)" class="nav-item flex items-center justify-center lg:justify-start p-3.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition-all duration-300 group active:scale-95">
+                        <i class="fa-regular fa-calendar-check w-6 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="hidden lg:block font-semibold text-sm ml-3">Live Timetable</span>
+                    </a>
+                    <a href="#" onclick="switchTab('student-faculty', this)" class="nav-item flex items-center justify-center lg:justify-start p-3.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition-all duration-300 group active:scale-95">
+                        <i class="fa-solid fa-network-wired w-6 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="hidden lg:block font-semibold text-sm ml-3">IT Faculty</span>
+                    </a>
+                    <a href="#" onclick="switchTab('student-vault', this)" class="nav-item flex items-center justify-center lg:justify-start p-3.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition-all duration-300 group active:scale-95">
+                        <i class="fa-solid fa-folder-open w-6 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="hidden lg:block font-semibold text-sm ml-3">Secure Vault</span>
+                    </a>
+                </nav>
+
+                <nav class="p-6 space-y-3 hidden" id="teacher-nav">
+                    <p class="hidden lg:block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4 ml-2">Analytics & Control</p>
+                    <a href="#" onclick="switchTab('teacher-dashboard', this)" class="nav-item flex items-center justify-center lg:justify-start p-3.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition-all duration-300 group active:scale-95">
+                        <i class="fa-solid fa-chart-pie w-6 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="hidden lg:block font-semibold text-sm ml-3">Faculty Overview</span>
+                    </a>
+                    <a href="#" onclick="switchTab('teacher-roster', this)" class="nav-item flex items-center justify-center lg:justify-start p-3.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition-all duration-300 group active:scale-95 relative">
+                        <i class="fa-solid fa-users w-6 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="hidden lg:block font-semibold text-sm ml-3">Student Hub</span>
+                    </a>
+                    <a href="#" onclick="switchTab('teacher-attendance', this)" class="nav-item flex items-center justify-center lg:justify-start p-3.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition-all duration-300 group active:scale-95">
+                        <i class="fa-solid fa-satellite-dish w-6 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="hidden lg:block font-semibold text-sm ml-3">Telemetry Attendance</span>
+                    </a>
+                    <a href="#" onclick="switchTab('teacher-vault', this)" class="nav-item flex items-center justify-center lg:justify-start p-3.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition-all duration-300 group active:scale-95">
+                        <i class="fa-solid fa-folder-open w-6 text-center group-hover:scale-110 transition-transform"></i>
+                        <span class="hidden lg:block font-semibold text-sm ml-3">Faculty Vault</span>
+                    </a>
+                </nav>
+            </div>
+            
+            <div class="p-6">
+                <div id="profile-student" class="hidden">
+                    <div class="glass-card rounded-2xl p-4 flex items-center space-x-4 cursor-pointer hover:bg-white/5 transition-all duration-300 group hover:border-white/20">
+                        <div class="w-12 h-12 rounded-full bg-black/50 border border-white/10 flex items-center justify-center text-white shadow-inner shrink-0">
+                            <i class="fa-solid fa-user-astronaut text-lg z-10 group-hover:scale-110 transition-transform"></i>
+                        </div>
+                        <div class="flex-1 overflow-hidden hidden lg:block">
+                            <p class="text-sm font-bold text-white tracking-wide truncate">Aryan <span class="text-[10px] text-slate-400 font-normal">(C_49)</span></p>
+                            <p class="text-[10px] font-medium text-primary tracking-widest uppercase truncate">SY • Info Tech</p>
+                        </div>
+                        <button onclick="logout()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-danger/20 hover:text-danger text-slate-400 transition-colors hidden lg:flex items-center justify-center tooltip relative">
+                            <i class="fa-solid fa-power-off text-xs"></i>
+                            <span class="tooltip-text absolute bottom-10 bg-surface text-white text-[10px] px-2 py-1 rounded border border-white/10 whitespace-nowrap z-50">Logout</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="profile-teacher" class="hidden">
+                    <div class="glass-card rounded-2xl p-4 flex items-center space-x-4 cursor-pointer hover:bg-white/5 transition-all duration-300 group hover:border-white/20">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-lg font-bold shadow-lg shrink-0 group-hover:scale-110 transition-transform">ET</div>
+                        <div class="flex-1 overflow-hidden hidden lg:block">
+                            <p class="text-sm font-bold text-white tracking-wide truncate">Prof. E. Turing</p>
+                            <p class="text-[10px] font-medium text-accent tracking-widest uppercase truncate">Faculty Head</p>
+                        </div>
+                        <button onclick="logout()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-danger/20 hover:text-danger text-slate-400 transition-colors hidden lg:flex items-center justify-center tooltip relative">
+                            <i class="fa-solid fa-power-off text-xs"></i>
+                            <span class="tooltip-text absolute bottom-10 bg-surface text-white text-[10px] px-2 py-1 rounded border border-white/10 whitespace-nowrap z-50">Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col h-full overflow-y-auto">
+            <header class="h-24 border-none border-b border-white/5 flex justify-between items-center px-10 sticky top-0 z-30 bg-campus/50 backdrop-blur-xl">
+                <div class="flex items-center space-x-6">
+                    <h1 id="header-title" class="text-3xl font-extrabold text-white tracking-tight">Dashboard</h1>
+                </div>
+                <div class="flex items-center space-x-4 text-slate-400">
+                    <button class="w-12 h-12 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 hover:text-white transition-all flex items-center justify-center relative active:scale-95" onclick="showToast('Network synced successfully', 'success')">
+                        <i class="fa-solid fa-wifi"></i>
+                        <span class="absolute top-3 right-3 w-2.5 h-2.5 bg-success rounded-full animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.8)]"></span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="p-10 max-w-[1600px] mx-auto w-full h-full relative">
+
+                <div id="view-dashboard" class="view-section hidden grid-cols-1 xl:grid-cols-3 gap-8">
+                    
+                    <div class="xl:col-span-2 flex flex-col gap-8 fade-in-up">
+                        
+                        <div class="glass-card rounded-[2rem] p-10 relative overflow-hidden flex flex-col md:flex-row items-center gap-10 group h-full min-h-[300px]">
+                            <div class="absolute -right-20 -top-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl transition-all duration-700 group-hover:bg-primary/20"></div>
+                            <div class="absolute -left-20 -bottom-20 w-64 h-64 bg-accent/10 rounded-full blur-3xl transition-all duration-700 group-hover:bg-accent/20"></div>
+                            
+                            <div class="relative w-56 h-56 shrink-0 flex items-center justify-center rounded-full bg-black/40 border-8 border-white/5 shadow-inner z-10 before:absolute before:inset-[-12px] before:border-2 before:border-primary/40 before:rounded-full before:border-dashed before:animate-spinSlow">
+                                <div class="text-center">
+                                    <p class="text-6xl font-extrabold text-white drop-shadow-md tracking-tighter">3.82</p>
+                                    <p class="text-xs text-primary font-bold uppercase tracking-widest mt-2">Core GPA</p>
+                                </div>
+                            </div>
+
+                            <div class="flex-1 relative z-10 space-y-4 text-center md:text-left">
+                                <div class="inline-flex items-center space-x-2 bg-alert/10 border border-alert/30 px-3 py-1 rounded-md mb-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-alert animate-pulse"></span>
+                                    <span class="text-alert text-[10px] font-bold uppercase tracking-widest">Remaining Works: 2 Pending</span>
+                                </div>
+                                <h2 class="text-3xl font-extrabold text-white tracking-wide">Academic Status Overview</h2>
+                                <p class="text-slate-400 font-medium leading-relaxed max-w-lg">
+                                    You are operating in the top 10% of the Information Technology cohort. Active resource allocation detected for Tactical_Nexus development.
+                                </p>
+                                <div class="flex flex-wrap justify-center md:justify-start gap-3 mt-4">
+                                    <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-xs font-bold text-slate-300 tracking-wide flex items-center"><i class="fa-solid fa-code-branch text-primary mr-2"></i> React/Tailwind Workspace</span>
+                                    <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-xs font-bold text-slate-300 tracking-wide flex items-center"><i class="fa-brands fa-cuttlefish text-accent mr-2"></i> C Graphics Render Pipeline</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="xl:col-span-1 flex flex-col gap-8 fade-in-up delay-100">
+                        
+                        <div class="glass-card rounded-[2rem] p-8 flex flex-col relative overflow-hidden group">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="text-white font-bold text-xl flex items-center"><i class="fa-solid fa-clock text-alert mr-3"></i> Priority Tasks</h3>
+                                <span class="px-2 py-1 bg-alert/10 text-alert text-[10px] font-bold rounded uppercase">2 Pending</span>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="bg-black/40 border border-white/5 p-4 rounded-xl hover:border-alert/50 transition-colors cursor-pointer relative overflow-hidden">
+                                    <div class="absolute left-0 top-0 w-1 h-full bg-alert"></div>
+                                    <p class="text-white font-bold text-sm mb-1">C Graphics: Satellite Render</p>
+                                    <p class="text-xs text-slate-500 font-medium">Due in 48 hours • Lab 4</p>
+                                </div>
+                                <div class="bg-black/40 border border-white/5 p-4 rounded-xl hover:border-primary/50 transition-colors cursor-pointer relative overflow-hidden">
+                                    <div class="absolute left-0 top-0 w-1 h-full bg-primary"></div>
+                                    <p class="text-white font-bold text-sm mb-1">Tactical_Nexus UI Push</p>
+                                    <p class="text-xs text-slate-500 font-medium">Smart India Hackathon • React.js</p>
+                                </div>
+                                <div class="bg-black/40 border border-white/5 p-4 rounded-xl hover:border-accent/50 transition-colors cursor-pointer relative overflow-hidden">
+                                    <div class="absolute left-0 top-0 w-1 h-full bg-accent"></div>
+                                    <p class="text-white font-bold text-sm mb-1">NSS Presentation Display</p>
+                                    <p class="text-xs text-slate-500 font-medium">Next Week • Main Campus</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-[2rem] p-8 flex-1 flex flex-col relative overflow-hidden group">
+                             <h3 class="text-white font-bold text-xl mb-6 flex items-center"><i class="fa-solid fa-bolt text-primary mr-3"></i> Quick Links</h3>
+                             <div class="grid grid-cols-2 gap-4">
+                                <button onclick="openModal('sandbox-modal')" class="bg-black/40 border border-white/10 hover:border-primary/50 hover:bg-primary/5 p-4 rounded-xl text-center transition-all group-btn">
+                                    <i class="fa-brands fa-react text-primary text-2xl mb-2"></i>
+                                    <p class="text-white text-xs font-bold mt-1">UI Sandbox</p>
+                                </button>
+                                <button onclick="switchTab('student-vault', document.querySelectorAll('#student-nav .nav-item')[4])" class="bg-black/40 border border-white/10 hover:border-success/50 hover:bg-success/5 p-4 rounded-xl text-center transition-all group-btn">
+                                    <i class="fa-solid fa-cloud-arrow-up text-success text-2xl mb-2"></i>
+                                    <p class="text-white text-xs font-bold mt-1">Submit Work</p>
+                                </button>
+                                <button onclick="switchTab('student-faculty', document.querySelectorAll('#student-nav .nav-item')[3])" class="bg-black/40 border border-white/10 hover:border-accent/50 hover:bg-accent/5 p-4 rounded-xl text-center transition-all group-btn">
+                                    <i class="fa-solid fa-chalkboard-user text-accent text-2xl mb-2"></i>
+                                    <p class="text-white text-xs font-bold mt-1">IT Faculty</p>
+                                </button>
+                                <button onclick="switchTab('student-performance', document.querySelectorAll('#student-nav .nav-item')[1])" class="bg-black/40 border border-white/10 hover:border-alert/50 hover:bg-alert/5 p-4 rounded-xl text-center transition-all group-btn">
+                                    <i class="fa-solid fa-chart-pie text-alert text-2xl mb-2"></i>
+                                    <p class="text-white text-xs font-bold mt-1">Grades</p>
+                                </button>
+                             </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div id="view-student-performance" class="view-section hidden fade-in-up h-full">
+                    <div class="glass-card rounded-[2rem] p-10 h-full">
+                        <div class="flex items-center justify-between mb-10">
+                            <div>
+                                <h2 class="text-3xl font-extrabold text-white tracking-tight">Performance Matrix</h2>
+                                <p class="text-base text-slate-400 font-medium mt-2">Select a module to view detailed assignments and materials.</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div class="bg-black/20 border border-white/5 rounded-[2rem] p-8 hover:border-white/20 hover:bg-white/5 cursor-pointer transition-all group hover:-translate-y-1" onclick="openCourseModal('C Graphics Programming', '94%', '98%', 'Prof. Turing', 'bg-blue-500', 'fa-code')">
+                                <div class="flex justify-between items-center mb-6">
+                                    <div class="flex items-center space-x-6">
+                                        <div class="w-16 h-16 rounded-2xl bg-blue-500/10 text-blue-400 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-code"></i></div>
+                                        <div><h4 class="text-white font-bold text-xl group-hover:text-blue-400 transition-colors mb-1">C Graphics Programming</h4><p class="text-sm text-slate-500 font-medium">Prof. Turing</p></div>
+                                    </div>
+                                    <div class="flex items-center space-x-6"><div class="text-right"><p class="text-3xl font-extrabold text-white">94%</p><p class="text-xs text-success font-bold uppercase tracking-widest mt-1">Excellent</p></div><i class="fa-solid fa-chevron-right text-slate-600 text-xl group-hover:text-white transition-colors"></i></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm font-medium text-slate-400 mb-3"><span>Attendance</span><span>98%</span></div>
+                                    <div class="w-full bg-white/5 rounded-full h-3 overflow-hidden"><div class="h-full rounded-full progress-bar-cyan" style="width: 98%"></div></div>
+                                </div>
+                            </div>
+
+                            <div class="bg-black/20 border border-white/5 rounded-[2rem] p-8 hover:border-white/20 hover:bg-white/5 cursor-pointer transition-all group hover:-translate-y-1" onclick="openCourseModal('Modern Web UI/UX', '88%', '90%', 'Dr. Hopper', 'bg-purple-500', 'fa-react')">
+                                <div class="flex justify-between items-center mb-6">
+                                    <div class="flex items-center space-x-6">
+                                        <div class="w-16 h-16 rounded-2xl bg-purple-500/10 text-purple-400 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform"><i class="fa-brands fa-react"></i></div>
+                                        <div><h4 class="text-white font-bold text-xl group-hover:text-purple-400 transition-colors mb-1">Modern Web UI/UX</h4><p class="text-sm text-slate-500 font-medium">Dr. Hopper</p></div>
+                                    </div>
+                                    <div class="flex items-center space-x-6"><div class="text-right"><p class="text-3xl font-extrabold text-white">88%</p><p class="text-xs text-primary font-bold uppercase tracking-widest mt-1">Good</p></div><i class="fa-solid fa-chevron-right text-slate-600 text-xl group-hover:text-white transition-colors"></i></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm font-medium text-slate-400 mb-3"><span>Attendance</span><span>90%</span></div>
+                                    <div class="w-full bg-white/5 rounded-full h-3 overflow-hidden"><div class="h-full rounded-full progress-bar-purple" style="width: 90%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-student-faculty" class="view-section hidden fade-in-up h-full">
+                    <div class="glass-card rounded-[2rem] p-10 h-full">
+                        <div class="flex items-center justify-between mb-10">
+                            <div><h2 class="text-3xl font-extrabold text-white tracking-tight">IT Department Faculty</h2><p class="text-base text-slate-400 font-medium mt-2">Direct communication channels</p></div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+                            <div class="bg-black/20 border border-white/5 hover:border-white/20 transition-all rounded-[2rem] p-8 flex flex-col shadow-inner group hover:-translate-y-1">
+                                <div class="flex items-center space-x-5 mb-6">
+                                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center text-white text-2xl font-bold shadow-lg group-hover:scale-110 transition-transform">ET</div>
+                                    <div><h3 class="text-white font-bold text-xl mb-1">Prof. E. Turing</h3><p class="text-primary text-xs font-bold uppercase tracking-widest">Algorithms</p></div>
+                                </div>
+                                <div class="space-y-4 mb-8 flex-1 bg-white/[0.02] p-5 rounded-2xl border border-white/5">
+                                    <p class="text-sm text-slate-300 flex items-center font-medium"><i class="fa-solid fa-book w-6 text-primary mr-2 text-lg"></i> C Graphics</p>
+                                    <p class="text-sm text-slate-300 flex items-center font-medium"><i class="fa-regular fa-clock w-6 text-primary mr-2 text-lg"></i> Mon/Wed 2PM-4PM</p>
+                                </div>
+                                <div class="flex space-x-4 mt-auto">
+                                    <button class="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-bold py-3.5 rounded-xl transition-colors active:scale-95 flex items-center justify-center" onclick="openChatModal('Prof. E. Turing', 'ET')"><i class="fa-solid fa-message mr-2"></i> Message</button>
+                                </div>
+                            </div>
+
+                            <div class="bg-black/20 border border-white/5 hover:border-white/20 transition-all rounded-[2rem] p-8 flex flex-col shadow-inner group hover:-translate-y-1">
+                                <div class="flex items-center space-x-5 mb-6">
+                                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-white text-2xl font-bold shadow-lg group-hover:scale-110 transition-transform">AH</div>
+                                    <div><h3 class="text-white font-bold text-xl mb-1">Dr. A. Hopper</h3><p class="text-accent text-xs font-bold uppercase tracking-widest">Web Dev</p></div>
+                                </div>
+                                <div class="space-y-4 mb-8 flex-1 bg-white/[0.02] p-5 rounded-2xl border border-white/5">
+                                    <p class="text-sm text-slate-300 flex items-center font-medium"><i class="fa-solid fa-book w-6 text-accent mr-2 text-lg"></i> Modern Web UI/UX</p>
+                                    <p class="text-sm text-slate-300 flex items-center font-medium"><i class="fa-regular fa-clock w-6 text-accent mr-2 text-lg"></i> Tue/Thu 10AM-12PM</p>
+                                </div>
+                                <div class="flex space-x-4 mt-auto">
+                                    <button class="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-bold py-3.5 rounded-xl transition-colors active:scale-95 flex items-center justify-center" onclick="openChatModal('Dr. A. Hopper', 'AH')"><i class="fa-solid fa-message mr-2"></i> Message</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-student-vault" class="view-section hidden fade-in-up h-full">
+                    <div class="glass-card rounded-[2rem] p-10 h-full flex flex-col">
+                        <div class="mb-10">
+                            <h2 class="text-3xl font-extrabold text-white tracking-tight">Secure Vault</h2>
+                            <p class="text-base text-slate-400 font-medium mt-2">Upload assignments and download course resources.</p>
+                        </div>
+                        
+                        <div class="border-2 border-dashed border-white/20 rounded-[2rem] p-16 flex flex-col items-center justify-center transition-all cursor-pointer group drop-zone mb-12" onclick="triggerFileUpload('student')">
+                            <div class="w-24 h-24 rounded-full bg-white/5 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors shadow-inner">
+                                <i class="fa-solid fa-cloud-arrow-up text-5xl text-slate-400 group-hover:text-primary transition-colors"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-2xl mb-3">Upload to Encrypted Storage</h3>
+                            <p class="text-base text-slate-500 font-medium text-center">Drag & drop your files here, or click to browse.<br>Max file size: 500MB</p>
+                            <input type="file" id="student-file-upload" class="hidden" onchange="handleFileSelect(event, 'student')">
+                        </div>
+
+                        <div class="flex-1">
+                            <h3 class="text-white font-bold text-xl mb-6">Recent Uploads</h3>
+                            <div class="bg-black/20 border border-white/5 rounded-2xl overflow-hidden">
+                                <table class="w-full text-left">
+                                    <thead>
+                                        <tr class="bg-white/[0.02] border-b border-white/5 text-[11px] text-slate-400 uppercase tracking-widest">
+                                            <th class="p-6 font-bold">File Name</th>
+                                            <th class="p-6 font-bold">Date</th>
+                                            <th class="p-6 font-bold">Size</th>
+                                            <th class="p-6 font-bold text-right">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="student-file-list" class="text-sm text-slate-300 font-medium">
+                                        <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+                                            <td class="p-6 flex items-center"><i class="fa-regular fa-file-pdf text-alert mr-4 text-2xl"></i> React_UI_Draft.pdf</td>
+                                            <td class="p-6">Yesterday</td>
+                                            <td class="p-6">2.4 MB</td>
+                                            <td class="p-6 text-right"><span class="px-3 py-1.5 bg-success/10 text-success rounded-lg text-xs font-bold border border-success/20 shadow-inner">Submitted</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-schedule" class="view-section hidden fade-in-up h-full">
+                    <div class="glass-card rounded-[2rem] p-10 h-full min-h-[500px]">
+                        <div class="flex items-center justify-between mb-10">
+                            <h3 class="text-3xl font-extrabold text-white tracking-tight">Timetable</h3>
+                            <span class="text-sm text-primary bg-primary/10 px-4 py-2 rounded-xl font-bold border border-primary/20 shadow-[0_0_15px_rgba(6,182,212,0.2)]">Today, Oct 12</span>
+                        </div>
+                        <div class="space-y-8 relative before:absolute before:inset-y-0 before:left-[6.5rem] before:w-px before:bg-white/10">
+                            <div class="flex items-start relative cursor-pointer group hover:-translate-y-1 transition-all" onclick="openCourseModal('C Graphics Programming', '94%', '98%', 'Prof. Turing', 'bg-blue-500', 'fa-code')">
+                                <div class="w-24 pt-4 text-right pr-8 z-10"><p class="text-white font-bold text-xl">09:00</p><p class="text-slate-500 text-sm font-bold">AM</p></div>
+                                <div class="absolute left-[6.5rem] top-6 -translate-x-1/2 w-4 h-4 rounded-full bg-primary ring-8 ring-campus shadow-[0_0_20px_rgba(6,182,212,0.8)]"></div>
+                                <div class="flex-1 pl-10">
+                                    <div class="bg-primary/5 border border-primary/30 rounded-[2rem] p-8 shadow-inner group-hover:bg-primary/10 transition-colors">
+                                        <div class="flex justify-between items-start mb-3"><h4 class="text-white text-xl font-bold">C Graphics Programming</h4><span class="px-3 py-1.5 bg-primary/20 text-primary text-xs rounded-lg font-bold animate-pulse uppercase tracking-widest">Live Now</span></div>
+                                        <p class="text-slate-400 text-base font-medium">Lab 4 • SY IT Block</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-teacher-dashboard" class="view-section hidden grid-cols-1 xl:grid-cols-3 gap-8">
+                    <div class="xl:col-span-2 flex flex-col gap-8 fade-in-up">
+                        <div class="glass-card rounded-[2rem] p-10 relative overflow-hidden flex flex-col md:flex-row items-center gap-10 group">
+                            <div class="absolute right-0 top-0 w-64 h-64 bg-accent/10 rounded-bl-full blur-3xl transition-all duration-700 group-hover:bg-accent/20"></div>
+                            <div class="relative w-40 h-40 shrink-0 flex items-center justify-center rounded-full bg-black/40 border border-white/10 shadow-inner z-10">
+                                <i class="fa-solid fa-chalkboard-user text-5xl text-accent drop-shadow-[0_0_15px_rgba(139,92,246,0.5)]"></i>
+                            </div>
+                            <div class="flex-1 relative z-10 space-y-4 text-center md:text-left">
+                                <div class="inline-flex items-center space-x-2 bg-primary/10 border border-primary/30 px-3 py-1 rounded-md mb-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+                                    <span class="text-primary text-[10px] font-bold uppercase tracking-widest">Live Telemetry Active</span>
+                                </div>
+                                <h2 class="text-3xl font-extrabold text-white tracking-wide">Faculty Command Center</h2>
+                                <p class="text-slate-400 font-medium leading-relaxed max-w-lg">
+                                    Overseeing Information Technology cohort. System indicates 2 students require immediate academic intervention based on recent telemetry.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <div class="glass-card rounded-[2rem] p-6 relative overflow-hidden group hover:-translate-y-1 transition-transform">
+                                <div class="flex justify-between items-start mb-4 relative z-10"><div class="w-12 h-12 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center text-xl shadow-inner"><i class="fa-solid fa-users"></i></div></div>
+                                <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1 relative z-10">Total Enrollment</p>
+                                <p id="dashboard-total-students" class="text-3xl font-extrabold text-white tracking-tight relative z-10">6</p>
+                            </div>
+                            <div class="glass-card rounded-[2rem] p-6 relative overflow-hidden group hover:-translate-y-1 transition-transform">
+                                <div class="flex justify-between items-start mb-4 relative z-10"><div class="w-12 h-12 rounded-xl bg-success/10 text-success border border-success/20 flex items-center justify-center text-xl shadow-inner"><i class="fa-solid fa-chart-line"></i></div></div>
+                                <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1 relative z-10">Class Average</p>
+                                <p class="text-3xl font-extrabold text-white tracking-tight relative z-10">84%</p>
+                            </div>
+                            <div class="glass-card rounded-[2rem] p-6 relative overflow-hidden group hover:-translate-y-1 transition-transform border-alert/20 bg-alert/[0.02]">
+                                <div class="flex justify-between items-start mb-4 relative z-10"><div class="w-12 h-12 rounded-xl bg-alert/10 text-alert border border-alert/20 flex items-center justify-center text-xl shadow-inner"><i class="fa-solid fa-triangle-exclamation"></i></div></div>
+                                <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1 relative z-10">Interventions</p>
+                                <p class="text-3xl font-extrabold text-alert tracking-tight relative z-10">2</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="xl:col-span-1 flex flex-col gap-8 fade-in-up delay-100">
+                        <div class="glass-card rounded-[2rem] p-8 flex-1 flex flex-col relative overflow-hidden">
+                            <h3 class="text-white font-bold text-xl mb-6 flex items-center"><i class="fa-solid fa-list-check text-accent mr-3"></i> Priority Tasks</h3>
+                            <div class="space-y-4 flex-1">
+                                <div class="bg-black/40 border border-white/5 rounded-xl p-4 hover:border-white/20 transition-colors cursor-pointer">
+                                    <p class="text-white font-bold text-sm mb-1">Grade C Graphics Labs</p>
+                                    <p class="text-xs text-slate-500 font-medium">12 submissions pending review</p>
+                                </div>
+                                <div class="bg-black/40 border border-alert/30 rounded-xl p-4 hover:border-alert/50 transition-colors cursor-pointer relative overflow-hidden">
+                                    <div class="absolute left-0 top-0 w-1 h-full bg-alert"></div>
+                                    <p class="text-white font-bold text-sm mb-1">Contact Aryan Kurkute</p>
+                                    <p class="text-xs text-slate-500 font-medium">Intervention required - Missed deadlines</p>
+                                </div>
+                            </div>
+                            <button onclick="switchTab('teacher-roster', document.querySelectorAll('#teacher-nav .nav-item')[1])" class="mt-6 w-full bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-bold py-3.5 rounded-xl transition-all active:scale-95 flex items-center justify-center">
+                                Open Student Hub
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-teacher-roster" class="view-section hidden fade-in-up">
+                    <div class="glass-card rounded-[2rem] p-10">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
+                            <div>
+                                <h2 class="text-3xl font-extrabold text-white tracking-tight">Student Database</h2>
+                                <p class="text-base font-medium text-slate-400 mt-2">IT Dept - Spring Semester</p>
+                            </div>
+                            <button onclick="openAddStudentModal()" class="bg-primary hover:bg-primaryGlow text-campus text-base font-extrabold px-8 py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(6,182,212,0.3)] active:scale-95 flex items-center">
+                                <i class="fa-solid fa-plus mr-3"></i> Enroll Student
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto rounded-2xl border border-white/5">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-white/[0.02] border-b border-white/5 text-[11px] text-slate-400 uppercase tracking-widest">
+                                        <th class="p-6 font-bold">Student Profile</th>
+                                        <th class="p-6 font-bold">Academic Standing</th>
+                                        <th class="p-6 font-bold">Attendance</th>
+                                        <th class="p-6 font-bold">AI Forecast</th>
+                                        <th class="p-6 font-bold text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm font-medium" id="roster-table-body">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-teacher-attendance" class="view-section hidden fade-in-up">
+                    <div class="flex justify-between items-end mb-10">
+                        <div>
+                            <h2 class="text-4xl font-extrabold text-white tracking-tight">Smart Register</h2>
+                            <p class="text-lg font-medium text-slate-400 mt-3">IT Dept • <span class="text-primary font-bold">Today, 09:00 AM</span></p>
+                        </div>
+                        <button onclick="runAITelemetry()" class="bg-primary/10 hover:bg-primary/20 border border-primary/30 text-primary text-base font-bold px-8 py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(6,182,212,0.15)] active:scale-95 flex items-center">
+                            <i class="fa-solid fa-satellite-dish mr-3 animate-pulse"></i> Ping Telemetry
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8" id="attendance-grid">
+                    </div>
+                    <div class="mt-12 flex justify-end pt-8 border-t border-white/5">
+                        <button onclick="submitAttendance()" class="bg-white text-campus hover:bg-slate-200 text-base font-extrabold px-12 py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(255,255,255,0.2)] active:scale-95">
+                            Commit Register to Database
+                        </button>
+                    </div>
+                </div>
+
+                <div id="view-teacher-vault" class="view-section hidden fade-in-up h-full">
+                    <div class="glass-card rounded-[2rem] p-10 h-full flex flex-col">
+                        <div class="mb-10">
+                            <h2 class="text-3xl font-extrabold text-white tracking-tight">Faculty Vault</h2>
+                            <p class="text-base text-slate-400 font-medium mt-2">Distribute syllabus materials and collect assignments.</p>
+                        </div>
+                        
+                        <div class="border-2 border-dashed border-white/20 rounded-[2rem] p-16 flex flex-col items-center justify-center transition-all cursor-pointer group teacher-drop-zone mb-12" onclick="triggerFileUpload('teacher')">
+                            <div class="w-24 h-24 rounded-full bg-white/5 flex items-center justify-center mb-6 group-hover:bg-accent/20 transition-colors shadow-inner">
+                                <i class="fa-solid fa-file-arrow-up text-5xl text-slate-400 group-hover:text-accent transition-colors"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-2xl mb-3">Distribute Course Material</h3>
+                            <p class="text-base text-slate-500 font-medium text-center">Drag & drop files to securely distribute to your classes.<br>Supported: PDF, PPTX, MP4</p>
+                            <input type="file" id="teacher-file-upload" class="hidden" onchange="handleFileSelect(event, 'teacher')">
+                        </div>
+
+                        <div class="flex-1">
+                            <h3 class="text-white font-bold text-xl mb-6">Distributed Files</h3>
+                            <div class="bg-black/20 border border-white/5 rounded-2xl overflow-hidden">
+                                <table class="w-full text-left">
+                                    <thead>
+                                        <tr class="bg-white/[0.02] border-b border-white/5 text-[11px] text-slate-400 uppercase tracking-widest">
+                                            <th class="p-6 font-bold">File Name</th>
+                                            <th class="p-6 font-bold">Date</th>
+                                            <th class="p-6 font-bold">Size</th>
+                                            <th class="p-6 font-bold text-right">Access</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="teacher-file-list" class="text-sm text-slate-300 font-medium">
+                                        <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+                                            <td class="p-6 flex items-center"><i class="fa-regular fa-file-pdf text-alert mr-4 text-2xl"></i> C_Graphics_Syllabus.pdf</td>
+                                            <td class="p-6">Aug 20</td>
+                                            <td class="p-6">1.2 MB</td>
+                                            <td class="p-6 text-right"><span class="px-3 py-1.5 bg-accent/10 text-accent rounded-lg text-xs font-bold border border-accent/20 shadow-inner">All Students</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <div id="chat-modal" class="hidden fixed inset-0 z-[300] flex items-center justify-center bg-campus/90 backdrop-blur-xl transition-all duration-300 opacity-0 scale-95 px-4">
+        <div class="glass-card rounded-[2rem] w-full max-w-3xl shadow-2xl relative flex flex-col h-[700px] border border-primary/20">
+            <div class="p-8 border-b border-white/5 flex justify-between items-center bg-white/[0.02]">
+                <div class="flex items-center space-x-5">
+                    <div id="chat-prof-avatar" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold shadow-lg"></div>
+                    <div>
+                        <h2 id="chat-prof-name" class="text-white font-extrabold text-2xl tracking-wide">Prof. Name</h2>
+                        <div class="flex items-center text-sm text-success font-bold mt-1"><div class="w-2.5 h-2.5 rounded-full bg-success animate-pulse mr-2 shadow-[0_0_10px_rgba(16,185,129,0.8)]"></div> Online</div>
+                    </div>
+                </div>
+                <button onclick="closeModal('chat-modal')" class="w-12 h-12 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors flex items-center justify-center"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            
+            <div id="chat-messages" class="flex-1 p-8 overflow-y-auto flex flex-col space-y-6 relative scroll-smooth">
+                <div class="flex justify-center mb-4"><span class="text-xs text-slate-500 font-bold uppercase tracking-widest bg-black/60 px-4 py-2 rounded-full border border-white/10 shadow-inner">Secure Connection Established</span></div>
+                <div id="chat-thread" class="flex flex-col space-y-6">
+                    <div class="flex items-end space-x-4 w-full">
+                        <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-sm font-bold text-white mb-1 shrink-0 shadow-inner" id="chat-prof-avatar-small">ET</div>
+                        <div class="bg-black/40 border border-white/10 text-slate-200 text-base p-5 rounded-[1.5rem] rounded-bl-sm max-w-[80%] shadow-inner font-medium leading-relaxed">
+                            Hello Aryan. How can I help you with your coursework today?
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-white/5 bg-black/40 flex items-center space-x-4 rounded-b-[2rem]">
+                <button class="text-slate-400 hover:text-white transition-colors p-3 bg-white/5 rounded-xl"><i class="fa-solid fa-paperclip text-lg"></i></button>
+                <input type="text" id="chat-input" placeholder="Type your secure message..." class="flex-1 bg-white/5 border border-white/10 rounded-xl py-4 px-6 text-base text-white font-medium focus:outline-none focus:border-primary/50 transition-colors shadow-inner" onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                <button onclick="sendChatMessage()" class="bg-primary hover:bg-primaryGlow text-campus w-14 h-14 rounded-xl flex items-center justify-center transition-all shadow-[0_0_20px_rgba(6,182,212,0.4)] active:scale-95"><i class="fa-solid fa-paper-plane text-xl"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="course-modal" class="hidden fixed inset-0 z-[200] flex items-center justify-center bg-campus/90 backdrop-blur-xl transition-all duration-300 opacity-0 scale-95 px-4">
+        <div class="glass-card rounded-[2rem] w-full max-w-4xl shadow-2xl relative flex flex-col max-h-[90vh]">
+            <div class="p-10 border-b border-white/5 flex justify-between items-start bg-white/[0.02]">
+                <div class="flex items-center space-x-6">
+                    <div id="course-icon-bg" class="w-20 h-20 rounded-2xl bg-primary/10 flex items-center justify-center text-primary text-3xl shadow-inner"><i id="course-icon" class="fa-solid fa-code"></i></div>
+                    <div><h2 id="course-title" class="text-3xl font-extrabold text-white tracking-tight mb-1">Course Name</h2><p id="course-prof" class="text-base font-medium text-slate-400">Instructor</p></div>
+                </div>
+                <button onclick="closeModal('course-modal')" class="w-12 h-12 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors flex items-center justify-center"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-10 overflow-y-auto space-y-10">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <div class="bg-black/40 border border-white/5 rounded-2xl p-6 text-center shadow-inner"><p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Your Grade</p><p id="course-grade" class="text-4xl font-extrabold text-white">--</p></div>
+                    <div class="bg-black/40 border border-white/5 rounded-2xl p-6 text-center shadow-inner"><p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Attendance</p><p id="course-attendance" class="text-4xl font-extrabold text-white">--</p></div>
+                    <div class="bg-black/40 border border-white/5 rounded-2xl p-6 text-center shadow-inner"><p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Class Avg</p><p class="text-4xl font-extrabold text-slate-300">81%</p></div>
+                    <div class="bg-black/40 border border-white/5 rounded-2xl p-6 text-center shadow-inner"><p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Missing</p><p class="text-4xl font-extrabold text-success">0</p></div>
+                </div>
+                <div>
+                    <h3 class="text-white font-bold text-xl mb-6 tracking-wide">Recent Grading Events</h3>
+                    <div class="space-y-4">
+                        <div class="bg-white/[0.02] border border-white/5 rounded-2xl p-6 flex justify-between items-center hover:bg-white/5 transition-colors shadow-inner">
+                            <div class="flex items-center space-x-5"><div class="w-10 h-10 rounded-full bg-success/10 text-success flex items-center justify-center text-lg"><i class="fa-solid fa-check"></i></div><div><p class="text-white font-bold text-base mb-1">Midterm Examination</p><p class="text-sm font-medium text-slate-500">Graded 2 days ago</p></div></div>
+                            <span class="text-2xl font-extrabold text-success">92/100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="add-student-modal" class="hidden fixed inset-0 z-[250] flex items-center justify-center bg-campus/80 backdrop-blur-xl transition-all duration-300 opacity-0 scale-95 px-4">
+        <div class="glass-card rounded-[2rem] w-full max-w-lg shadow-2xl relative flex flex-col border border-white/10">
+            <div class="p-8 border-b border-white/5 flex justify-between items-center bg-white/[0.02]">
+                <div class="flex items-center space-x-4">
+                    <div class="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary text-xl shadow-inner"><i class="fa-solid fa-user-plus"></i></div>
+                    <h2 class="text-white font-extrabold text-2xl tracking-wide">Enroll Record</h2>
+                </div>
+                <button onclick="closeModal('add-student-modal')" class="w-12 h-12 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors flex items-center justify-center"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-10 space-y-6">
+                <div class="flex space-x-6">
+                    <div class="flex-1"><label class="block text-xs text-slate-400 font-bold uppercase tracking-widest mb-3">First Name</label><input type="text" id="new-student-first" class="w-full bg-black/40 border border-white/10 rounded-xl py-4 px-5 text-base font-bold text-white focus:outline-none focus:border-primary/50 transition-colors shadow-inner"></div>
+                    <div class="flex-1"><label class="block text-xs text-slate-400 font-bold uppercase tracking-widest mb-3">Last Name</label><input type="text" id="new-student-last" class="w-full bg-black/40 border border-white/10 rounded-xl py-4 px-5 text-base font-bold text-white focus:outline-none focus:border-primary/50 transition-colors shadow-inner"></div>
+                </div>
+                <div class="flex space-x-6">
+                    <div class="flex-1"><label class="block text-xs text-slate-400 font-bold uppercase tracking-widest mb-3">Grade (%)</label><input type="number" id="new-student-grade" min="0" max="100" class="w-full bg-black/40 border border-white/10 rounded-xl py-4 px-5 text-base font-bold text-white focus:outline-none focus:border-primary/50 transition-colors shadow-inner"></div>
+                    <div class="flex-1"><label class="block text-xs text-slate-400 font-bold uppercase tracking-widest mb-3">Attendance (%)</label><input type="number" id="new-student-att" min="0" max="100" class="w-full bg-black/40 border border-white/10 rounded-xl py-4 px-5 text-base font-bold text-white focus:outline-none focus:border-primary/50 transition-colors shadow-inner"></div>
+                </div>
+                <div class="flex space-x-5 pt-8 mt-4 border-t border-white/5">
+                    <button onclick="closeModal('add-student-modal')" class="w-1/3 bg-white/5 hover:bg-white/10 border border-white/10 text-white py-4 rounded-xl text-base font-bold transition-colors">Cancel</button>
+                    <button onclick="saveNewStudent()" class="w-2/3 bg-primary hover:bg-primaryGlow text-campus py-4 rounded-xl text-base font-extrabold transition-colors shadow-[0_0_20px_rgba(6,182,212,0.4)] active:scale-95">Commit to DB</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="student-modal" class="hidden fixed inset-0 z-[200] flex items-center justify-center bg-campus/90 backdrop-blur-xl transition-all duration-300 opacity-0 scale-95 px-4">
+        <div class="glass-card rounded-[2rem] w-full max-w-3xl shadow-2xl relative flex flex-col max-h-[90vh]">
+            <div class="p-10 border-b border-white/5 flex justify-between items-start bg-white/[0.02]">
+                <div class="flex items-center space-x-6">
+                    <div id="modal-avatar" class="w-24 h-24 rounded-[2rem] bg-surface border border-white/10 flex items-center justify-center text-white text-3xl font-bold shadow-lg"></div>
+                    <div>
+                        <h2 id="modal-name" class="text-3xl font-extrabold text-white tracking-tight mb-2">Student Name</h2>
+                        <p id="modal-id" class="text-base font-medium text-slate-400">ID: #0000 • Information Technology</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('student-modal')" class="w-12 h-12 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors flex items-center justify-center"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-10 overflow-y-auto space-y-10">
+                <div class="grid grid-cols-3 gap-8">
+                    <div class="bg-black/40 border border-white/5 rounded-[2rem] p-8 text-center shadow-inner"><p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-3">Standing</p><p id="modal-grade" class="text-4xl font-extrabold text-white">--</p></div>
+                    <div class="bg-black/40 border border-white/5 rounded-[2rem] p-8 text-center shadow-inner"><p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-3">Attendance</p><p id="modal-attendance" class="text-4xl font-extrabold text-white">--</p></div>
+                    <div class="bg-black/40 border border-white/5 rounded-[2rem] p-8 text-center shadow-inner"><p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-3">Missing Work</p><p id="modal-missing" class="text-4xl font-extrabold text-alert">--</p></div>
+                </div>
+                <div class="bg-primary/5 border border-primary/20 rounded-[2rem] p-8 relative overflow-hidden shadow-inner">
+                    <div class="absolute left-0 top-0 w-1.5 h-full bg-primary"></div>
+                    <h3 class="text-primary text-sm font-bold uppercase tracking-widest mb-4 flex items-center"><i class="fa-solid fa-brain mr-3 text-lg"></i> Omni.AI Telemetry Analysis</h3>
+                    <p id="modal-analysis" class="text-base font-medium text-slate-300 leading-relaxed"></p>
+                </div>
+                <div class="flex space-x-5 border-t border-white/5 pt-10">
+                    <button class="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 text-white py-4 rounded-xl text-base font-bold transition-all active:scale-95" onclick="openEmailModalFromId(currentStudentId)">Contact Parent</button>
+                    <button class="flex-1 bg-alert/10 hover:bg-alert border border-alert/30 text-alert hover:text-campus py-4 rounded-xl text-base font-extrabold transition-all shadow-lg active:scale-95" onclick="triggerInterventionFromModal()">Deploy Intervention Plan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="email-modal" class="hidden fixed inset-0 z-[250] flex items-center justify-center bg-campus/80 backdrop-blur-xl transition-all duration-300 opacity-0 scale-95 px-4">
+        <div class="glass-card rounded-[2rem] w-full max-w-2xl shadow-2xl relative flex flex-col border border-primary/20">
+            <div class="p-8 border-b border-white/5 flex justify-between items-center bg-white/[0.02]">
+                <div class="flex items-center space-x-4">
+                    <div class="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary text-2xl shadow-inner"><i class="fa-solid fa-envelope"></i></div>
+                    <div><h2 class="text-white font-extrabold text-xl tracking-wide">Secure Communication</h2></div>
+                </div>
+                <button onclick="closeModal('email-modal')" class="w-12 h-12 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors flex items-center justify-center"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-10 space-y-6">
+                <div><label class="block text-xs text-slate-400 font-bold uppercase tracking-widest mb-3">Recipient (Encrypted)</label><input type="text" id="email-to" class="w-full bg-black/40 border border-white/5 rounded-xl py-4 px-5 text-base font-bold text-slate-400 cursor-not-allowed shadow-inner font-medium" readonly></div>
+                <div><label class="block text-xs text-slate-400 font-bold uppercase tracking-widest mb-3">Subject Header</label><input type="text" id="email-subject" class="w-full bg-black/40 border border-white/10 rounded-xl py-4 px-5 text-base font-bold text-white focus:outline-none focus:border-primary/50 transition-colors shadow-inner font-medium"></div>
+                <div><label class="block text-xs text-slate-400 font-bold uppercase tracking-widest mb-3">Transmission Body</label><textarea id="email-body" rows="6" class="w-full bg-black/40 border border-white/10 rounded-xl py-5 px-5 text-base font-medium text-white focus:outline-none focus:border-primary/50 resize-none transition-colors shadow-inner font-medium leading-relaxed"></textarea></div>
+                <div class="flex space-x-5 pt-6 border-t border-white/5 mt-4">
+                    <button onclick="closeModal('email-modal')" class="w-1/3 bg-white/5 hover:bg-white/10 border border-white/10 text-white py-4 rounded-xl text-base font-bold transition-colors">Discard</button>
+                    <button onclick="sendParentEmail()" class="w-2/3 bg-primary hover:bg-primaryGlow text-campus py-4 rounded-xl text-base font-extrabold transition-all shadow-[0_0_20px_rgba(6,182,212,0.4)] flex items-center justify-center active:scale-95"><i class="fa-solid fa-paper-plane mr-3"></i> Transmit Securely</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="sandbox-modal" class="hidden fixed inset-0 z-[200] flex items-center justify-center bg-campus/90 backdrop-blur-md transition-all duration-300 opacity-0 scale-95 px-4">
+        <div class="glass-card rounded-[2rem] w-full max-w-4xl shadow-2xl relative border border-primary/30">
+            <div class="p-6 border-b border-white/5 flex justify-between items-center bg-white/[0.02]">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shadow-inner"><i class="fa-brands fa-react text-lg"></i></div>
+                    <h2 class="text-white font-bold text-lg tracking-wide">UI Sandbox: Tactical_Nexus</h2>
+                </div>
+                <button onclick="closeModal('sandbox-modal')" class="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-10 min-h-[400px] flex flex-col items-center justify-center relative overflow-hidden">
+                <div class="w-64 h-32 rounded-2xl bg-white/[0.02] border border-white/10 backdrop-blur-md flex items-center justify-center shadow-2xl mb-8 relative z-10">
+                    <span class="text-white font-bold text-xl tracking-widest">Glassmorphism</span>
+                </div>
+                <p class="text-primary font-bold text-center z-10">Environment Active. You can drop Tailwind classes here.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let studentDatabase = [
+            { id: "8849", name: "Aryan Kurkute", initials: "AK", grade: "68%", numericGrade: 68, attendance: "82%", missing: 2, trend: "down", analysis: "Aryan's engagement in Digital Logic has dropped. Telemetry indicates skipped readings. Immediate intervention recommended." },
+            { id: "9102", name: "Sarah Jenkins", initials: "SJ", grade: "94%", numericGrade: 94, attendance: "100%", missing: 0, trend: "up", analysis: "Sarah is performing exceptionally well. AI predicts a 96% on the upcoming midterm." },
+            { id: "7341", name: "Marcus Johnson", initials: "MJ", grade: "82%", numericGrade: 82, attendance: "92%", missing: 0, trend: "stable", analysis: "Marcus is maintaining a steady B average. Telemetry shows good engagement." }
+        ];
+
+        let attendanceState = {}; 
+        let currentStudentId = null; 
+
+        function openRoleModal() {
+            document.getElementById('role-modal').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('role-modal').classList.remove('opacity-0', 'scale-95');
+                document.getElementById('role-modal').classList.add('opacity-100', 'scale-100');
+            }, 10);
+        }
+
+        function closeRoleModal() {
+            document.getElementById('role-modal').classList.remove('opacity-100', 'scale-100');
+            document.getElementById('role-modal').classList.add('opacity-0', 'scale-95');
+            setTimeout(() => { document.getElementById('role-modal').classList.add('hidden'); }, 300);
+        }
+
+        function handleLogin() {
+            const roleSelect = document.getElementById('login-role');
+            const usernameInput = document.getElementById('login-username').value;
+            const passwordInput = document.getElementById('login-password').value;
+
+            if(!usernameInput || !passwordInput) {
+                showToast('Authentication Failure: Missing credentials.', 'alert');
+                return;
+            }
+
+            const role = roleSelect.value;
+            login(role);
+        }
+
+        function initializeTeacherViews() {
+            renderRoster();
+            renderAttendanceGrid();
+            const el = document.getElementById('dashboard-total-students');
+            if(el) el.innerText = studentDatabase.length.toString();
+        }
+
+        function renderRoster() {
+            const tbody = document.getElementById('roster-table-body');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+            studentDatabase.forEach(student => {
+                const isRisk = student.numericGrade < 75;
+                const trendIcon = student.trend === 'down' ? '<i class="fa-solid fa-arrow-trend-down mr-2"></i>' : (student.trend === 'up' ? '<i class="fa-solid fa-arrow-trend-up mr-2"></i>' : '<i class="fa-solid fa-minus mr-2"></i>');
+                const trendColor = student.trend === 'down' ? 'text-danger' : (student.trend === 'up' ? 'text-success' : 'text-slate-400');
+                const gradeClass = isRisk ? 'bg-alert/10 text-alert border-alert/20' : 'bg-success/10 text-success border-success/20';
+
+                const tr = document.createElement('tr');
+                tr.className = `border-b border-white/5 hover:bg-white/5 transition-colors cursor-pointer group`;
+                tr.onclick = () => openStudentModal(student.id);
+
+                tr.innerHTML = `
+                    <td class="p-6 flex items-center space-x-5">
+                        <div class="w-12 h-12 rounded-full bg-black/40 ${isRisk ? 'border border-alert/50 shadow-[0_0_15px_rgba(245,158,11,0.2)]' : 'border border-white/10'} flex items-center justify-center text-white text-base font-bold group-hover:scale-110 transition-transform shadow-inner">${student.initials}</div>
+                        <div><p class="text-white font-bold text-base tracking-wide">${student.name}</p><p class="text-xs text-slate-500 font-medium mt-0.5">ID: #${student.id}</p></div>
+                    </td>
+                    <td class="p-6"><span class="px-4 py-2 ${gradeClass} rounded-xl font-bold border text-xs shadow-inner">${student.grade}</span></td>
+                    <td class="p-6 text-slate-300 text-base font-bold">${student.attendance}</td>
+                    <td class="p-6"><div class="flex items-center ${trendColor} text-sm font-bold tracking-wide">${trendIcon} ${student.trend.toUpperCase()}</div></td>
+                    <td class="p-6 text-right flex justify-end space-x-3 items-center h-full pt-8">
+                        <button onclick="event.stopPropagation(); openEmailModalFromId('${student.id}')" class="bg-primary/10 hover:bg-primary/30 border border-primary/20 text-primary w-10 h-10 rounded-xl transition-colors active:scale-95 flex items-center justify-center tooltip relative">
+                            <i class="fa-solid fa-envelope text-base"></i><span class="tooltip-text absolute top-12 bg-surface text-white text-xs px-3 py-1.5 rounded-lg border border-white/10 whitespace-nowrap z-50 shadow-xl">Email Parents</span>
+                        </button>
+                        <button onclick="event.stopPropagation(); openStudentModal('${student.id}')" class="bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-colors active:scale-95 shadow-inner">Inspect</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderAttendanceGrid() {
+            const grid = document.getElementById('attendance-grid');
+            if(!grid) return;
+            grid.innerHTML = '';
+            studentDatabase.forEach(student => {
+                const card = document.createElement('div');
+                card.id = `att-card-${student.id}`;
+                card.className = "bg-white/[0.02] border border-white/5 rounded-[2rem] p-8 transition-all duration-300 flex flex-col hover:border-white/10 hover:shadow-lg shadow-inner";
+                card.innerHTML = `
+                    <div class="flex items-center space-x-5 mb-8">
+                        <div class="w-14 h-14 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-center text-white font-bold text-xl shadow-inner">${student.initials}</div>
+                        <div><p class="text-white text-lg font-bold tracking-wide">${student.name}</p><p class="text-sm text-slate-500 font-medium">ID: #${student.id}</p></div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-4 mt-auto">
+                        <button onclick="markStudent('${student.id}', 'present')" id="btn-${student.id}-present" class="h-14 rounded-xl border border-white/5 bg-black/40 text-slate-400 hover:bg-success/10 hover:text-success hover:border-success/30 transition-colors flex justify-center items-center text-xl shadow-inner"><i class="fa-solid fa-check"></i></button>
+                        <button onclick="markStudent('${student.id}', 'late')" id="btn-${student.id}-late" class="h-14 rounded-xl border border-white/5 bg-black/40 text-slate-400 hover:bg-alert/10 hover:text-alert hover:border-alert/30 transition-colors flex justify-center items-center text-xl shadow-inner"><i class="fa-regular fa-clock"></i></button>
+                        <button onclick="markStudent('${student.id}', 'absent')" id="btn-${student.id}-absent" class="h-14 rounded-xl border border-white/5 bg-black/40 text-slate-400 hover:bg-danger/10 hover:text-danger hover:border-danger/30 transition-colors flex justify-center items-center text-xl shadow-inner"><i class="fa-solid fa-xmark"></i></button>
+                        <button onclick="markStudent('${student.id}', 'excused')" id="btn-${student.id}-excused" class="h-14 rounded-xl border border-white/5 bg-black/40 text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex justify-center items-center text-xl shadow-inner"><i class="fa-solid fa-envelope-open-text"></i></button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function triggerFileUpload(role) {
+            const inputId = role === 'student' ? 'student-file-upload' : 'teacher-file-upload';
+            document.getElementById(inputId).click();
+        }
+
+        function handleFileSelect(event, role) {
+            const files = event.target.files;
+            if(files.length > 0) {
+                const fileName = files[0].name;
+                const size = (files[0].size / (1024 * 1024)).toFixed(2) + ' MB';
+                
+                showToast(`Encrypting ${fileName}...`, 'info');
+                
+                setTimeout(() => {
+                    showToast(`${fileName} saved to secure vault.`, 'success');
+                    const tbodyId = role === 'student' ? 'student-file-list' : 'teacher-file-list';
+                    const tbody = document.getElementById(tbodyId);
+                    const iconColor = fileName.endsWith('.pdf') ? 'text-alert' : 'text-primary';
+                    const iconType = fileName.endsWith('.pdf') ? 'fa-file-pdf' : 'fa-file-code';
+                    const accessBadge = role === 'student' 
+                        ? `<span class="px-3 py-1.5 bg-success/10 text-success rounded-lg text-xs font-bold border border-success/20 shadow-inner">Submitted</span>` 
+                        : `<span class="px-3 py-1.5 bg-accent/10 text-accent rounded-lg text-xs font-bold border border-accent/20 shadow-inner">All Students</span>`;
+
+                    const tr = document.createElement('tr');
+                    tr.className = "border-b border-white/5 hover:bg-white/5 transition-colors fade-in-up font-medium";
+                    tr.innerHTML = `
+                        <td class="p-6 flex items-center"><i class="fa-regular ${iconType} ${iconColor} mr-4 text-2xl"></i> ${fileName}</td>
+                        <td class="p-6 text-sm">Just now</td>
+                        <td class="p-6 text-sm">${size}</td>
+                        <td class="p-6 text-right">${accessBadge}</td>
+                    `;
+                    tbody.prepend(tr);
+                }, 1500);
+            }
+        }
+
+        function openChatModal(profName, initials) {
+            document.getElementById('chat-prof-name').innerText = profName;
+            document.getElementById('chat-prof-avatar').innerText = initials;
+            
+            document.getElementById('chat-messages').innerHTML = `
+                <div class="flex justify-center mb-4"><span class="text-xs text-slate-500 font-bold uppercase tracking-widest bg-black/60 px-4 py-2 rounded-full border border-white/10 shadow-inner">Secure Connection Established</span></div>
+                <div id="chat-thread" class="flex flex-col space-y-6">
+                    <div class="flex items-end space-x-4 w-full">
+                        <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-sm font-bold text-white mb-1 shrink-0 shadow-inner" id="chat-prof-avatar-small">ET</div>
+                        <div class="bg-black/40 border border-white/10 text-slate-200 text-base p-5 rounded-[1.5rem] rounded-bl-sm max-w-[80%] shadow-inner font-medium leading-relaxed">
+                            Hello Aryan. How can I help you with your coursework today?
+                        </div>
+                    </div>
+                </div>
+            `;
+            openModal('chat-modal');
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const thread = document.getElementById('chat-thread');
+            const profInitials = document.getElementById('chat-prof-avatar').innerText;
+
+            thread.innerHTML += `
+                <div class="flex items-end justify-end space-x-4 w-full mt-6 fade-in-up">
+                    <div class="bg-primary text-campus text-base font-bold p-5 rounded-[1.5rem] rounded-br-sm max-w-[80%] shadow-[0_0_20px_rgba(6,182,212,0.4)] leading-relaxed">
+                        ${text}
+                    </div>
+                </div>
+            `;
+            input.value = '';
+            scrollToBottom();
+
+            const typingId = 'typing-' + Date.now();
+            setTimeout(() => {
+                thread.innerHTML += `
+                    <div id="${typingId}" class="flex items-end space-x-4 w-full mt-6 fade-in-up">
+                        <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-sm font-bold text-white mb-1 shrink-0 shadow-inner"><i class="fa-solid fa-ellipsis animate-pulse"></i></div>
+                        <div class="bg-black/20 border border-white/5 text-slate-400 text-base p-5 rounded-[1.5rem] rounded-bl-sm max-w-[80%] italic shadow-inner">Typing...</div>
+                    </div>
+                `;
+                scrollToBottom();
+
+                setTimeout(() => {
+                    document.getElementById(typingId).remove();
+                    thread.innerHTML += `
+                        <div class="flex items-end space-x-4 w-full mt-2 fade-in-up">
+                            <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-sm font-bold text-white mb-1 shrink-0 shadow-inner">${profInitials}</div>
+                            <div class="bg-black/40 border border-white/10 text-slate-200 text-base p-5 rounded-[1.5rem] rounded-bl-sm max-w-[80%] shadow-inner font-medium leading-relaxed">
+                                I've received your message. Let's discuss this during my office hours tomorrow, or I will send you a follow-up email shortly.
+                            </div>
+                        </div>
+                    `;
+                    scrollToBottom();
+                }, 1500);
+            }, 500);
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('chat-messages');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function markStudent(studentId, status) {
+            attendanceState[studentId] = status;
+            ['present', 'late', 'absent', 'excused'].forEach(s => {
+                document.getElementById(`btn-${studentId}-${s}`).className = `h-14 rounded-xl border border-white/5 bg-black/40 text-slate-400 hover:bg-white/5 transition-colors flex justify-center items-center text-xl shadow-inner`;
+            });
+            const activeBtn = document.getElementById(`btn-${studentId}-${status}`);
+            const card = document.getElementById(`att-card-${studentId}`);
+            card.className = "bg-white/[0.02] border border-white/5 rounded-[2rem] p-8 transition-all duration-300 flex flex-col shadow-inner";
+
+            if(status === 'present') { activeBtn.className = "h-14 rounded-xl border border-success/50 bg-success/20 text-success flex justify-center items-center text-xl shadow-[0_0_20px_rgba(16,185,129,0.3)]"; card.classList.add('border-success/30', 'bg-success/[0.02]'); }
+            else if(status === 'late') { activeBtn.className = "h-14 rounded-xl border border-alert/50 bg-alert/20 text-alert flex justify-center items-center text-xl shadow-[0_0_20px_rgba(245,158,11,0.3)]"; card.classList.add('border-alert/30', 'bg-alert/[0.02]'); }
+            else if(status === 'absent') { activeBtn.className = "h-14 rounded-xl border border-danger/50 bg-danger/20 text-danger flex justify-center items-center text-xl shadow-[0_0_20px_rgba(239,68,68,0.3)]"; card.classList.add('border-danger/30', 'bg-danger/[0.02]'); }
+            else if(status === 'excused') { activeBtn.className = "h-14 rounded-xl border border-slate-400 bg-slate-600 text-white flex justify-center items-center text-xl shadow-inner"; card.classList.add('border-slate-500');}
+        }
+
+        function runAITelemetry() {
+            showToast('Pinging devices on local subnets...', 'info');
+            setTimeout(() => {
+                studentDatabase.forEach(s => {
+                    if(s.id === "8849") markStudent(s.id, 'absent'); 
+                    else markStudent(s.id, 'present');
+                });
+                showToast('Telemetry sync complete.', 'success');
+            }, 1500);
+        }
+
+        function submitAttendance() {
+            const total = studentDatabase.length, marked = Object.keys(attendanceState).length;
+            if(marked < total) { showToast(`Register incomplete. ${total - marked} entries missing.`, 'alert'); return; }
+            showToast('Register encrypted and committed.', 'success');
+        }
+
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.remove('opacity-0', 'scale-95'); modal.classList.add('opacity-100', 'scale-100'); }, 10);
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('opacity-100', 'scale-100');
+            modal.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        function openAddStudentModal() {
+            document.getElementById('new-student-first').value = '';
+            document.getElementById('new-student-last').value = '';
+            document.getElementById('new-student-grade').value = '';
+            document.getElementById('new-student-att').value = '';
+            openModal('add-student-modal');
+        }
+
+        function closeAddStudentModal() { closeModal('add-student-modal'); }
+
+        function saveNewStudent() {
+            const first = document.getElementById('new-student-first').value.trim();
+            const last = document.getElementById('new-student-last').value.trim();
+            const gradeVal = parseInt(document.getElementById('new-student-grade').value);
+            const attVal = parseInt(document.getElementById('new-student-att').value);
+
+            if(!first || !last || isNaN(gradeVal) || isNaN(attVal)) { showToast('Please fill out all fields correctly.', 'alert'); return; }
+
+            const newId = Math.floor(1000 + Math.random() * 9000).toString();
+            const initials = first.charAt(0).toUpperCase() + last.charAt(0).toUpperCase();
+            let trend = 'stable';
+            if(gradeVal >= 85) trend = 'up'; if(gradeVal < 75) trend = 'down';
+
+            studentDatabase.push({ id: newId, name: `${first} ${last}`, initials: initials, grade: `${gradeVal}%`, numericGrade: gradeVal, attendance: `${attVal}%`, missing: 0, trend: trend, analysis: "New profile initialized. Gathering telemetry..." });
+            
+            initializeTeacherViews();
+            closeAddStudentModal();
+            showToast(`Record compiled for ${first}.`, 'success');
+        }
+
+        function openStudentModal(id) {
+            currentStudentId = id;
+            const student = studentDatabase.find(s => s.id === id);
+            if(!student) return;
+
+            document.getElementById('modal-avatar').innerText = student.initials;
+            document.getElementById('modal-name').innerText = student.name;
+            document.getElementById('modal-id').innerText = `ID: #${student.id} • Information Technology`;
+            document.getElementById('modal-grade').innerText = student.grade;
+            document.getElementById('modal-grade').className = `text-4xl font-extrabold ${student.numericGrade < 75 ? 'text-alert' : 'text-white'}`;
+            document.getElementById('modal-attendance').innerText = student.attendance;
+            document.getElementById('modal-missing').innerText = student.missing;
+            document.getElementById('modal-missing').className = `text-4xl font-extrabold ${student.missing > 0 ? 'text-alert' : 'text-success'}`;
+            document.getElementById('modal-analysis').innerText = student.analysis;
+
+            openModal('student-modal');
+        }
+
+        function closeStudentModal() { closeModal('student-modal'); currentStudentId = null; }
+
+        function openCourseModal(title, grade, att, prof, colorClass, iconClass) {
+            document.getElementById('course-title').innerText = title;
+            document.getElementById('course-prof').innerText = prof;
+            document.getElementById('course-grade').innerText = grade;
+            document.getElementById('course-attendance').innerText = att;
+            
+            const iconBg = document.getElementById('course-icon-bg');
+            const icon = document.getElementById('course-icon');
+            iconBg.className = `w-20 h-20 rounded-2xl flex items-center justify-center text-white text-3xl shadow-inner ${colorClass}/20 border border-${colorClass}/30`;
+            icon.className = `fa-solid ${iconClass} text-${colorClass.split('-')[1]}-400`;
+
+            openModal('course-modal');
+        }
+
+        function openEmailModalFromId(id) {
+            currentStudentId = id;
+            openEmailModal();
+        }
+
+        function openEmailModal() {
+            const student = studentDatabase.find(s => s.id === currentStudentId);
+            if(!student) return;
+
+            document.getElementById('email-to').value = `ENCRYPTED_ROUTING: parents.of.${student.name.split(' ')[0].toLowerCase()}`;
+            document.getElementById('email-subject').value = `Academic Update Regarding ${student.name} - Information Technology`;
+            
+            let draftBody = `Dear Parent/Guardian,\n\nI am writing to provide an academic update for ${student.name} in Information Technology.\n\n`;
+            if(student.numericGrade < 75) { draftBody += `Currently, ${student.name}'s grade is ${student.grade}. I have noticed a drop in engagement recently, and they have ${student.missing} missing assignments. Our AI system has generated a personalized study plan to help them get back on track.\n\nI would appreciate it if we could schedule a brief call to discuss how we can best support ${student.name} this semester.\n\nBest regards,\nProf. E. Turing\nIT Department`; } 
+            else { draftBody += `I wanted to share some excellent news: ${student.name} is doing fantastic in class, currently holding a ${student.grade}. Their attendance is strong (${student.attendance}), and they are highly engaged with the material.\n\nPlease pass on my congratulations to them for their hard work!\n\nBest regards,\nProf. E. Turing\nIT Department`; }
+            document.getElementById('email-body').value = draftBody;
+
+            openModal('email-modal');
+        }
+
+        function closeEmailModal() { closeModal('email-modal'); }
+
+        function sendParentEmail() {
+            showToast('Encrypting and transmitting packet...', 'info');
+            setTimeout(() => { showToast('Message securely delivered.', 'success'); closeEmailModal(); }, 1500);
+        }
+
+        const titles = { 'dashboard': 'Overview', 'schedule': 'Timetable', 'student-performance': 'Performance Matrix', 'student-faculty': 'Faculty Directory', 'student-vault': 'Secure Data Vault', 'teacher-dashboard': 'Faculty Hub', 'teacher-roster': 'Database', 'teacher-attendance': 'Live Attendance', 'teacher-vault': 'Faculty Vault' };
+        let currentRole = null;
+
+        function login(role) {
+            currentRole = role;
+            closeRoleModal();
+            
+            const landingPage = document.getElementById('landing-page');
+            const appContainer = document.getElementById('app-container');
+            
+            landingPage.classList.add('opacity-0');
+            setTimeout(() => {
+                landingPage.classList.add('hidden');
+                appContainer.classList.remove('hidden');
+                void appContainer.offsetWidth;
+                appContainer.classList.remove('opacity-0');
+            }, 700);
+
+            if (role === 'teacher') {
+                document.getElementById('student-nav').classList.add('hidden');
+                document.getElementById('profile-student').classList.add('hidden');
+                document.getElementById('profile-student').classList.remove('lg:flex');
+                
+                document.getElementById('teacher-nav').classList.remove('hidden');
+                document.getElementById('profile-teacher').classList.remove('hidden');
+                document.getElementById('profile-teacher').classList.add('lg:flex');
+                
+                initializeTeacherViews(); 
+                setTimeout(() => switchTab('teacher-dashboard', document.querySelector('#teacher-nav .nav-item')), 550);
+                setTimeout(() => showToast('Authenticated as Faculty: Prof. E. Turing', 'success'), 1200);
+            } else {
+                document.getElementById('teacher-nav').classList.add('hidden');
+                document.getElementById('profile-teacher').classList.add('hidden');
+                document.getElementById('profile-teacher').classList.remove('lg:flex');
+                
+                document.getElementById('student-nav').classList.remove('hidden');
+                document.getElementById('profile-student').classList.remove('hidden');
+                document.getElementById('profile-student').classList.add('lg:flex');
+                
+                setTimeout(() => switchTab('dashboard', document.querySelector('#student-nav .nav-item')), 550);
+                setTimeout(() => showToast('Authenticated as Student: Aryan (C_49)', 'success'), 1200);
+            }
+        }
+
+        function logout() {
+            const landingPage = document.getElementById('landing-page');
+            const appContainer = document.getElementById('app-container');
+            
+            appContainer.classList.add('opacity-0');
+            setTimeout(() => {
+                appContainer.classList.add('hidden');
+                landingPage.classList.remove('hidden');
+                void landingPage.offsetWidth;
+                landingPage.classList.remove('opacity-0');
+                
+                document.getElementById('profile-student').classList.add('hidden');
+                document.getElementById('profile-student').classList.remove('lg:flex');
+                document.getElementById('profile-teacher').classList.add('hidden');
+                document.getElementById('profile-teacher').classList.remove('lg:flex');
+                
+                document.getElementById('login-username').value = '';
+                document.getElementById('login-password').value = '';
+            }, 700);
+            currentRole = null;
+            showToast('Disconnected from neural link.', 'info');
+        }
+
+        function switchTab(tabId, element) {
+            const navId = currentRole === 'teacher' ? 'teacher-nav' : 'student-nav';
+            document.querySelectorAll(`#${navId} .nav-item`).forEach(item => item.className = "nav-item flex items-center justify-center lg:justify-start p-3.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition-all duration-300 group active:scale-95");
+            if(element) element.className = "nav-item flex items-center justify-center lg:justify-start p-3.5 bg-primary/20 border border-primary/30 text-white rounded-xl transition-all duration-300 group shadow-[0_0_20px_rgba(6,182,212,0.2)] active:scale-95";
+
+            document.getElementById('header-title').innerText = titles[tabId] || 'Dashboard';
+            document.querySelectorAll('.view-section').forEach(view => { view.classList.add('hidden'); view.classList.remove('grid', 'fade-in-up'); });
+
+            const target = document.getElementById(`view-${tabId}`);
+            if(target) {
+                if(tabId === 'dashboard' || tabId === 'teacher-dashboard') target.classList.add('grid');
+                else target.classList.remove('hidden');
+                target.classList.remove('hidden');
+                setTimeout(() => target.classList.add('fade-in-up'), 10);
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let bgClass = 'bg-success/10 border-success/30 text-success';
+            let iconClass = 'fa-check-circle';
+            
+            if(type === 'info') { bgClass = 'bg-primary/20 border-primary/40 text-primary'; iconClass = 'fa-info-circle'; }
+            if(type === 'alert') { bgClass = 'bg-alert/10 border-alert/30 text-alert'; iconClass = 'fa-triangle-exclamation'; }
+
+            toast.className = `flex items-center p-4 rounded-2xl border backdrop-blur-xl shadow-[0_10px_40px_rgba(0,0,0,0.5)] transform transition-all duration-500 translate-y-10 opacity-0 bg-[#0A0A12]/90 ${bgClass} pointer-events-auto font-bold tracking-wide z-[9999]`;
+            toast.innerHTML = `<i class="fa-solid ${iconClass} mr-3 text-xl drop-shadow-md"></i> <span class="text-white text-sm">${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-10', 'opacity-0'), 10);
+            setTimeout(() => { toast.classList.add('opacity-0', 'translate-x-10'); setTimeout(() => toast.remove(), 500); }, 3000);
+        }
+
+        function triggerInterventionFromModal() {
+            showToast('Compiling intervention matrices...', 'info');
+            setTimeout(() => { showToast('Intervention packet deployed to student.', 'success'); closeStudentModal(); }, 2000);
+        }
+        
+        function triggerIntervention() {
+            const btn = document.getElementById('intervention-btn');
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch animate-spin mr-3 text-lg"></i> Generating...';
+            btn.disabled = true;
+            setTimeout(() => {
+                showToast('Study Plan Generated!', 'success');
+                btn.innerHTML = 'Plan Active';
+                btn.className = 'w-full bg-success/20 border border-success/50 text-success text-sm font-bold py-3.5 rounded-xl transition-all';
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
